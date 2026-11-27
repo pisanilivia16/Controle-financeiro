@@ -1,0 +1,38 @@
+@model Lancamento
+
+<div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+<div class="mb-3">
+    <label asp-for="Tipo" class="form-label"></label>
+    <select asp-for="Tipo" asp-items="Html.GetEnumSelectList<TipoLancamento>()" class="form-select"></select>
+    <span asp-validation-for="Tipo" class="text-danger"></span>
+</div>
+<div class="mb-3">
+    <label asp-for="Descricao" class="form-label"></label>
+    <input asp-for="Descricao" class="form-control" />
+    <span asp-validation-for="Descricao" class="text-danger"></span>
+</div>
+<div class="mb-3">
+    <label asp-for="Valor" class="form-label"></label>
+    <input asp-for="Valor" type="text" inputmode="decimal" class="form-control" />
+    <span asp-validation-for="Valor" class="text-danger"></span>
+</div>
+<div class="mb-3">
+    <label asp-for="Data" class="form-label"></label>
+    <input asp-for="Data" type="date" class="form-control" />
+    <span asp-validation-for="Data" class="text-danger"></span>
+</div>
+<div class="mb-3">
+    <label asp-for="ContaId" class="form-label"></label>
+    <select asp-for="ContaId" asp-items="@((IEnumerable<SelectListItem>)ViewBag.Contas)" class="form-select">
+        <option value="">Selecione...</option>
+    </select>
+    <span asp-validation-for="ContaId" class="text-danger"></span>
+</div>
+<div class="mb-3">
+    <label asp-for="CategoriaId" class="form-label"></label>
+    <select asp-for="CategoriaId" asp-items="@((IEnumerable<SelectListItem>)ViewBag.Categorias)" class="form-select">
+        <option value="">Selecione...</option>
+    </select>
+    <span asp-validation-for="CategoriaId" class="text-danger"></span>
+</div>

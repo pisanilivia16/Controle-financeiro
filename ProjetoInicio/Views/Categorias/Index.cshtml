@@ -1,0 +1,39 @@
+@model List<Categoria>
+@{
+    ViewData["Title"] = "Categorias";
+}
+
+<h1>Categorias</h1>
+<partial name="_Mensagens" />
+
+<p><a asp-action="Create" class="btn btn-primary">Nova categoria</a></p>
+
+@if (Model.Count == 0)
+{
+    <p>Nenhuma categoria cadastrada.</p>
+}
+else
+{
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Nome</th>
+                <th>Tipo</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var categoria in Model)
+            {
+                <tr>
+                    <td>@categoria.Nome</td>
+                    <td>@categoria.Tipo.Nome()</td>
+                    <td>
+                        <a asp-action="Edit" asp-route-id="@categoria.Id">Editar</a> |
+                        <a asp-action="Delete" asp-route-id="@categoria.Id">Excluir</a>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}

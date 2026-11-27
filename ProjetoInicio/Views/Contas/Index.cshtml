@@ -1,0 +1,43 @@
+@model List<ContaFinanceira>
+@{
+    ViewData["Title"] = "Contas";
+}
+
+<h1>Contas</h1>
+<partial name="_Mensagens" />
+
+<p><a asp-action="Create" class="btn btn-primary">Nova conta</a></p>
+
+@if (Model.Count == 0)
+{
+    <p>Nenhuma conta cadastrada.</p>
+}
+else
+{
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Nome</th>
+                <th>Tipo</th>
+                <th>Saldo inicial</th>
+                <th>Saldo atual</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var conta in Model)
+            {
+                <tr>
+                    <td>@conta.Nome</td>
+                    <td>@conta.Tipo.Nome()</td>
+                    <td>@conta.SaldoInicial.ToString("C")</td>
+                    <td>@conta.SaldoAtual.ToString("C")</td>
+                    <td>
+                        <a asp-action="Edit" asp-route-id="@conta.Id">Editar</a> |
+                        <a asp-action="Delete" asp-route-id="@conta.Id">Excluir</a>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}

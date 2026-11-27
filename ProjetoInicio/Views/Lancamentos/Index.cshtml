@@ -1,0 +1,86 @@
+@model LancamentosFiltroViewModel
+@{
+    ViewData["Title"] = "Lançamentos";
+}
+
+<h1>Lançamentos</h1>
+<partial name="_Mensagens" />
+
+<p><a asp-action="Create" class="btn btn-primary">Novo lançamento</a></p>
+
+<form asp-action="Index" method="get" class="row g-2 mb-3">
+    <div class="col-md-2">
+        <label asp-for="De" class="form-label">De</label>
+        <input asp-for="De" type="date" class="form-control" />
+    </div>
+    <div class="col-md-2">
+        <label asp-for="Ate" class="form-label">Até</label>
+        <input asp-for="Ate" type="date" class="form-control" />
+    </div>
+    <div class="col-md-2">
+        <label asp-for="Tipo" class="form-label"></label>
+        <select asp-for="Tipo" asp-items="Html.GetEnumSelectList<TipoLancamento>()" class="form-select">
+            <option value="">Todos</option>
+        </select>
+    </div>
+    <div class="col-md-3">
+        <label asp-for="ContaId" class="form-label">Conta</label>
+        <select asp-for="ContaId" asp-items="Model.Contas" class="form-select">
+            <option value="">Todas</option>
+        </select>
+    </div>
+    <div class="col-md-3">
+        <label asp-for="CategoriaId" class="form-label">Categoria</label>
+        <select asp-for="CategoriaId" asp-items="Model.Categorias" class="form-select">
+            <option value="">Todas</option>
+        </select>
+    </div>
+    <div class="col-12">
+        <button type="submit" class="btn btn-secondary">Filtrar</button>
+        <a asp-action="Index" class="btn btn-link">Limpar</a>
+    </div>
+</form>
+
+@if (Model.Lancamentos.Count == 0)
+{
+    <p>Nenhum lançamento encontrado.</p>
+}
+else
+{
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Data</th>
+                <th>Descrição</th>
+                <th>Categoria</th>
+                <th>Conta</th>
+                <th>Valor</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var l in Model.Lancamentos)
+            {
+                <tr>
+                    <td>@l.Data.ToString("dd/MM/yyyy")</td>
+                    <td>@l.Descricao</td>
+                    <td>@l.Categoria?.Nome</td>
+                    <td>@l.Conta?.Nome</td>
+                    <td class="@(l.Tipo == TipoLancamento.Receita ? "text-success" : "text-danger")">
+                        @(l.Tipo == TipoLancamento.Receita ? "+" : "-") @l.Valor.ToString("C")
+                    </td>
+                    <td>
+                        <a asp-action="Edit" asp-route-id="@l.Id">Editar</a> |
+                        <a asp-action="Delete" asp-route-id="@l.Id">Excluir</a>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+
+    <p>
+        <strong>Receitas:</strong> @Model.TotalReceitas.ToString("C") &nbsp;
+        <strong>Despesas:</strong> @Model.TotalDespesas.ToString("C") &nbsp;
+        <strong>Saldo:</strong> @((Model.TotalReceitas - Model.TotalDespesas).ToString("C"))
+    </p>
+}

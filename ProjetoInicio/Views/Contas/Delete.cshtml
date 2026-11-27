@@ -1,0 +1,12 @@
+@model ContaFinanceira
+@{
+    ViewData["Title"] = "Excluir conta";
+}
+
+<h1>Excluir conta</h1>
+<p>Tem certeza que deseja excluir a conta <strong>@Model.Nome</strong>?</p>
+
+<form asp-action="Delete" asp-route-id="@Model.Id" method="post">
+    <button type="submit" class="btn btn-danger">Excluir</button>
+    <a asp-action="Index" class="btn btn-link">Cancelar</a>
+</form>
