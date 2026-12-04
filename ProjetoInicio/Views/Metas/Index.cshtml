@@ -1,0 +1,53 @@
+@model List<Meta>
+@{
+    ViewData["Title"] = "Metas";
+}
+
+<h1>Metas de economia</h1>
+<partial name="_Mensagens" />
+
+<p><a asp-action="Create" class="btn btn-primary">Nova meta</a></p>
+
+@if (Model.Count == 0)
+{
+    <p>Nenhuma meta cadastrada.</p>
+}
+else
+{
+    <table class="table align-middle">
+        <thead>
+            <tr>
+                <th>Meta</th>
+                <th>Guardado</th>
+                <th>Alvo</th>
+                <th>Prazo</th>
+                <th style="width: 25%;">Progresso</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var meta in Model)
+            {
+                <tr>
+                    <td>@meta.Nome</td>
+                    <td>@meta.ValorAtual.ToString("C")</td>
+                    <td>@meta.ValorAlvo.ToString("C")</td>
+                    <td>@(meta.Prazo.HasValue ? meta.Prazo.Value.ToString("dd/MM/yyyy") : "-")</td>
+                    <td>
+                        <div class="progress">
+                            <div class="progress-bar @(meta.Percentual >= 100 ? "bg-success" : "")" role="progressbar" style="width: @((int)meta.Percentual)%;">@((int)meta.Percentual)%</div>
+                        </div>
+                        @if (meta.Percentual >= 100)
+                        {
+                            <small class="text-success">Meta atingida!</small>
+                        }
+                    </td>
+                    <td>
+                        <a asp-action="Edit" asp-route-id="@meta.Id">Editar</a> |
+                        <a asp-action="Delete" asp-route-id="@meta.Id">Excluir</a>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}

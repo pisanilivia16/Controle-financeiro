@@ -60,6 +60,12 @@ public class CategoriasController : AppController
             ModelState.AddModelError(nameof(form.Tipo), "Não é possível mudar o tipo de uma categoria que já tem lançamentos.");
         }
 
+        // Orçamento só existe para categoria de despesa
+        if (form.Tipo != TipoLancamento.Despesa && await _db.Orcamentos.AnyAsync(o => o.CategoriaId == id))
+        {
+            ModelState.AddModelError(nameof(form.Tipo), "Esta categoria tem orçamento, que só vale para despesas. Exclua o orçamento antes.");
+        }
+
         if (!ModelState.IsValid)
         {
             form.Id = id;
@@ -92,6 +98,12 @@ public class CategoriasController : AppController
             TempData["Erro"] = "Não é possível excluir uma categoria que já tem lançamentos.";
             return RedirectToAction(nameof(Index));
         }
+
+        // O orçamento da categoria (se houver) sai junto
+        var orcamentos = await _db.Orcamentos
+            .Where(o => o.CategoriaId == id && o.UsuarioId == UsuarioId)
+            .ToListAsync();
+        _db.Orcamentos.RemoveRange(orcamentos);
 
         _db.Categorias.Remove(categoria);
         await _db.SaveChangesAsync();

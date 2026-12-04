@@ -1,0 +1,12 @@
+@model Meta
+@{
+    ViewData["Title"] = "Editar meta";
+}
+
+<h1>Editar meta</h1>
+
+<form asp-action="Edit" asp-route-id="@Model.Id" method="post" style="max-width: 500px;">
+    <partial name="_Form" />
+    <button type="submit" class="btn btn-primary">Salvar</button>
+    <a asp-action="Index" class="btn btn-link">Cancelar</a>
+</form>

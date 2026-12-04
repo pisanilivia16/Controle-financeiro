@@ -3,7 +3,6 @@
     ViewData["Title"] = "Resumo do mês";
     var anterior = Model.Mes.AddMonths(-1);
     var proximo = Model.Mes.AddMonths(1);
-    var maiorGasto = Model.DespesasPorCategoria.Count > 0 ? Model.DespesasPorCategoria.Max(c => c.Total) : 0;
 }
 
 <h1>Resumo do mês</h1>
@@ -36,6 +35,10 @@
     </div>
 </div>
 
+<div class="mb-4" style="max-width: 500px;">
+    <canvas id="graficoResumo"></canvas>
+</div>
+
 <h2 class="h4">Despesas por categoria</h2>
 @if (Model.DespesasPorCategoria.Count == 0)
 {
@@ -43,21 +46,24 @@
 }
 else
 {
-    <table class="table">
-        <tbody>
-            @foreach (var item in Model.DespesasPorCategoria)
-            {
-                var largura = maiorGasto > 0 ? (int)(item.Total / maiorGasto * 100) : 0;
-                <tr>
-                    <td style="width: 25%;">@item.Nome</td>
-                    <td>
-                        <div class="barra-categoria" style="width: @(largura)%; min-width: 4px; height: 14px; background: #6c757d;"></div>
-                    </td>
-                    <td style="width: 20%;">@item.Total.ToString("C")</td>
-                </tr>
-            }
-        </tbody>
-    </table>
+    <div class="row">
+        <div class="col-md-5">
+            <canvas id="graficoCategorias"></canvas>
+        </div>
+        <div class="col-md-7">
+            <table class="table">
+                <tbody>
+                    @foreach (var item in Model.DespesasPorCategoria)
+                    {
+                        <tr>
+                            <td>@item.Nome</td>
+                            <td class="text-end">@item.Total.ToString("C")</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
 }
 
 <h2 class="h4 mt-4">Últimos lançamentos</h2>
@@ -83,4 +89,36 @@ else
         </tbody>
     </table>
     <a asp-controller="Lancamentos" asp-action="Index">Ver todos</a>
+}
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <script>
+        const resumo = document.getElementById('graficoResumo');
+        if (resumo) {
+            new Chart(resumo, {
+                type: 'bar',
+                data: {
+                    labels: ['Receitas', 'Despesas'],
+                    datasets: [{
+                        label: 'Valor do mês (R$)',
+                        data: [@Json.Serialize(Model.TotalReceitas), @Json.Serialize(Model.TotalDespesas)],
+                        backgroundColor: ['#198754', '#dc3545']
+                    }]
+                },
+                options: { plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true } } }
+            });
+        }
+
+        const categorias = document.getElementById('graficoCategorias');
+        if (categorias) {
+            new Chart(categorias, {
+                type: 'doughnut',
+                data: {
+                    labels: @Json.Serialize(Model.DespesasPorCategoria.Select(c => c.Nome)),
+                    datasets: [{ data: @Json.Serialize(Model.DespesasPorCategoria.Select(c => c.Total)) }]
+                }
+            });
+        }
+    </script>
 }

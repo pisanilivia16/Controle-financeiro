@@ -1,0 +1,12 @@
+@model Meta
+@{
+    ViewData["Title"] = "Nova meta";
+}
+
+<h1>Nova meta</h1>
+
+<form asp-action="Create" method="post" style="max-width: 500px;">
+    <partial name="_Form" />
+    <button type="submit" class="btn btn-primary">Salvar</button>
+    <a asp-action="Index" class="btn btn-link">Cancelar</a>
+</form>

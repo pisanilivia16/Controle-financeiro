@@ -29,7 +29,14 @@ Cada um mexe só nos próprios arquivos para não dar conflito no Git. Se precis
 - Não incluir o `_ValidationScriptsPartial` nos formulários: o jQuery Validate recusa valores com vírgula (10,50). A validação já é feita no servidor.
 - Quando precisar de uma nova tela, criar controller herdando de `AppController` (já vem com login obrigatório).
 
-## O que ainda falta (itens da proposta)
+## O que já está feito além do mínimo do PDF
 
-Orçamento mensal por categoria, metas de economia, exportar CSV e gráficos (Chart.js) no resumo.
-Os requisitos mínimos do PDF já são atendidos pelo que existe, então esses itens são extras.
+Orçamento mensal por categoria (com aviso ao chegar em 80% e ao passar de 100%), metas de economia,
+exportação dos lançamentos em CSV (respeita os filtros da tela) e gráficos no resumo (Chart.js).
+
+Sophi: os gráficos usam Chart.js por CDN (`Views/Home/Index.cshtml`, no fim do arquivo), então precisam de internet.
+As barras de progresso do orçamento e das metas usam as classes `progress` e `progress-bar` do Bootstrap.
+
+## Ideias se sobrar tempo
+
+Lançamentos recorrentes, transferência entre contas, anexo de comprovante.

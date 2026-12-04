@@ -38,6 +38,13 @@
     <div class="col-12">
         <button type="submit" class="btn btn-secondary">Filtrar</button>
         <a asp-action="Index" class="btn btn-link">Limpar</a>
+        <a asp-action="ExportarCsv"
+           asp-route-de="@Model.De?.ToString("yyyy-MM-dd")"
+           asp-route-ate="@Model.Ate?.ToString("yyyy-MM-dd")"
+           asp-route-tipo="@Model.Tipo"
+           asp-route-contaId="@Model.ContaId"
+           asp-route-categoriaId="@Model.CategoriaId"
+           class="btn btn-outline-secondary">Exportar CSV</a>
     </div>
 </form>
 

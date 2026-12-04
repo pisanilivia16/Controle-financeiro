@@ -1,0 +1,24 @@
+@model Meta
+
+<div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+<div class="mb-3">
+    <label asp-for="Nome" class="form-label"></label>
+    <input asp-for="Nome" class="form-control" />
+    <span asp-validation-for="Nome" class="text-danger"></span>
+</div>
+<div class="mb-3">
+    <label asp-for="ValorAlvo" class="form-label"></label>
+    <input asp-for="ValorAlvo" type="text" inputmode="decimal" class="form-control" />
+    <span asp-validation-for="ValorAlvo" class="text-danger"></span>
+</div>
+<div class="mb-3">
+    <label asp-for="ValorAtual" class="form-label"></label>
+    <input asp-for="ValorAtual" type="text" inputmode="decimal" class="form-control" />
+    <span asp-validation-for="ValorAtual" class="text-danger"></span>
+</div>
+<div class="mb-3">
+    <label asp-for="Prazo" class="form-label"></label>
+    <input asp-for="Prazo" type="date" class="form-control" />
+    <span asp-validation-for="Prazo" class="text-danger"></span>
+</div>

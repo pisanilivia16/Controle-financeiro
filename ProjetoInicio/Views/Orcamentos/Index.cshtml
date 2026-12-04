@@ -1,0 +1,68 @@
+@model List<Orcamento>
+@{
+    ViewData["Title"] = "Orçamento";
+    var mes = (DateTime)ViewBag.Mes;
+    var anterior = mes.AddMonths(-1);
+    var proximo = mes.AddMonths(1);
+}
+
+<h1>Orçamento mensal</h1>
+<partial name="_Mensagens" />
+
+<p>
+    <a asp-action="Index" asp-route-ano="@anterior.Year" asp-route-mes="@anterior.Month">&laquo; Anterior</a>
+    <strong class="mx-2">@mes.ToString("MMMM 'de' yyyy")</strong>
+    <a asp-action="Index" asp-route-ano="@proximo.Year" asp-route-mes="@proximo.Month">Próximo &raquo;</a>
+</p>
+
+<p><a asp-action="Create" class="btn btn-primary">Novo orçamento</a></p>
+
+@if (Model.Count == 0)
+{
+    <p>Nenhum orçamento definido. Crie um limite de gasto para uma categoria de despesa.</p>
+}
+else
+{
+    <table class="table align-middle">
+        <thead>
+            <tr>
+                <th>Categoria</th>
+                <th>Limite</th>
+                <th>Gasto no mês</th>
+                <th>Restante</th>
+                <th style="width: 25%;">Uso</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var o in Model)
+            {
+                var percentual = (int)Math.Min(100, o.Percentual);
+                var cor = o.Percentual >= 100 ? "bg-danger" : (o.Percentual >= 80 ? "bg-warning" : "bg-success");
+                <tr>
+                    <td>@o.Categoria?.Nome</td>
+                    <td>@o.Limite.ToString("C")</td>
+                    <td>@o.Gasto.ToString("C")</td>
+                    <td class="@(o.Restante < 0 ? "text-danger" : "")">@o.Restante.ToString("C")</td>
+                    <td>
+                        <div class="progress">
+                            <div class="progress-bar @cor" role="progressbar" style="width: @(percentual)%;">@((int)o.Percentual)%</div>
+                        </div>
+                        @if (o.Percentual >= 100)
+                        {
+                            <small class="text-danger">Limite ultrapassado</small>
+                        }
+                        else if (o.Percentual >= 80)
+                        {
+                            <small class="text-warning">Perto do limite</small>
+                        }
+                    </td>
+                    <td>
+                        <a asp-action="Edit" asp-route-id="@o.Id">Editar</a> |
+                        <a asp-action="Delete" asp-route-id="@o.Id">Excluir</a>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}

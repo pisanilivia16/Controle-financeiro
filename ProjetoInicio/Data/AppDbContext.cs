@@ -11,6 +11,8 @@ public class AppDbContext : DbContext
     public DbSet<ContaFinanceira> Contas => Set<ContaFinanceira>();
     public DbSet<Categoria> Categorias => Set<Categoria>();
     public DbSet<Lancamento> Lancamentos => Set<Lancamento>();
+    public DbSet<Orcamento> Orcamentos => Set<Orcamento>();
+    public DbSet<Meta> Metas => Set<Meta>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -30,5 +32,20 @@ public class AppDbContext : DbContext
             e.HasOne(l => l.Usuario).WithMany()
                 .HasForeignKey(l => l.UsuarioId).OnDelete(DeleteBehavior.Restrict);
         });
+
+        // Um orçamento por categoria e usuário. Restrict na categoria evita "múltiplos caminhos de cascade"
+        // (o CategoriasController apaga os orçamentos da categoria antes de excluí-la).
+        modelBuilder.Entity<Orcamento>(e =>
+        {
+            e.HasIndex(o => new { o.UsuarioId, o.CategoriaId }).IsUnique();
+            e.HasOne(o => o.Categoria).WithMany()
+                .HasForeignKey(o => o.CategoriaId).OnDelete(DeleteBehavior.Restrict);
+            e.HasOne(o => o.Usuario).WithMany()
+                .HasForeignKey(o => o.UsuarioId).OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<Meta>()
+            .HasOne(m => m.Usuario).WithMany()
+            .HasForeignKey(m => m.UsuarioId).OnDelete(DeleteBehavior.Cascade);
     }
 }

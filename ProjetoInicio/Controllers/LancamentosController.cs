@@ -1,3 +1,4 @@
+using System.Text;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
@@ -60,7 +61,8 @@ public class LancamentosController : AppController
             ModelState.AddModelError(nameof(l.CategoriaId), "A categoria precisa ser do mesmo tipo do lançamento.");
     }
 
-    public async Task<IActionResult> Index(DateTime? de, DateTime? ate, TipoLancamento? tipo, int? contaId, int? categoriaId)
+    // Consulta com os filtros da tela (usada na lista e na exportação)
+    private IQueryable<Lancamento> Filtrar(DateTime? de, DateTime? ate, TipoLancamento? tipo, int? contaId, int? categoriaId)
     {
         var query = _db.Lancamentos
             .Include(l => l.Conta)
@@ -73,7 +75,12 @@ public class LancamentosController : AppController
         if (contaId.HasValue) query = query.Where(l => l.ContaId == contaId.Value);
         if (categoriaId.HasValue) query = query.Where(l => l.CategoriaId == categoriaId.Value);
 
-        var lista = await query
+        return query;
+    }
+
+    public async Task<IActionResult> Index(DateTime? de, DateTime? ate, TipoLancamento? tipo, int? contaId, int? categoriaId)
+    {
+        var lista = await Filtrar(de, ate, tipo, contaId, categoriaId)
             .OrderByDescending(l => l.Data).ThenByDescending(l => l.Id)
             .ToListAsync();
 
@@ -93,6 +100,44 @@ public class LancamentosController : AppController
             TotalDespesas = lista.Where(l => l.Tipo == TipoLancamento.Despesa).Sum(l => l.Valor)
         };
         return View(modelo);
+    }
+
+    // Exporta os lançamentos (com os mesmos filtros da lista) em CSV para abrir no Excel
+    public async Task<IActionResult> ExportarCsv(DateTime? de, DateTime? ate, TipoLancamento? tipo, int? contaId, int? categoriaId)
+    {
+        var lista = await Filtrar(de, ate, tipo, contaId, categoriaId)
+            .OrderBy(l => l.Data).ThenBy(l => l.Id)
+            .ToListAsync();
+
+        var sb = new StringBuilder();
+        sb.AppendLine("Data;Descrição;Tipo;Categoria;Conta;Valor");
+        foreach (var l in lista)
+        {
+            sb.AppendLine(string.Join(";", new[]
+            {
+                l.Data.ToString("dd/MM/yyyy"),
+                CampoCsv(l.Descricao),
+                l.Tipo.Nome(),
+                CampoCsv(l.Categoria?.Nome),
+                CampoCsv(l.Conta?.Nome),
+                l.Valor.ToString("F2")
+            }));
+        }
+
+        // BOM no início para o Excel reconhecer os acentos (UTF-8)
+        var bytes = new UTF8Encoding(true).GetPreamble()
+            .Concat(Encoding.UTF8.GetBytes(sb.ToString()))
+            .ToArray();
+        return File(bytes, "text/csv", $"lancamentos-{DateTime.Today:yyyyMMdd}.csv");
+    }
+
+    // Coloca entre aspas e neutraliza textos que o Excel interpretaria como fórmula (=, +, -, @)
+    private static string CampoCsv(string? valor)
+    {
+        valor ??= string.Empty;
+        if (valor.Length > 0 && "=+-@\t\r".Contains(valor[0]))
+            valor = "'" + valor;
+        return "\"" + valor.Replace("\"", "\"\"") + "\"";
     }
 
     public async Task<IActionResult> Create()

@@ -24,13 +24,23 @@ Pré-requisitos: .NET SDK 10 e SQL Server LocalDB (vem com o Visual Studio) ou o
 > A migration `Inicial` deve ser criada uma vez por quem alterar os models e commitada no repositório.
 > Quando um model mudar, crie outra: `dotnet ef migrations add NomeDaMudanca` e `dotnet ef database update`.
 
+## Funcionalidades
+
+- Cadastro, login e logout
+- Contas (carteira, conta corrente, poupança, cartão) com saldo atual
+- Categorias de receita e despesa
+- Lançamentos de receitas e despesas, com filtros e exportação em CSV
+- Orçamento mensal por categoria, com aviso ao se aproximar ou passar do limite
+- Metas de economia com barra de progresso
+- Resumo do mês com gráficos (Chart.js)
+
 ## Estrutura (MVC)
 
 | Pasta | O que tem |
 |---|---|
-| `Models/` | Entidades (Usuario, ContaFinanceira, Categoria, Lancamento) e view models |
+| `Models/` | Entidades (Usuario, ContaFinanceira, Categoria, Lancamento, Orcamento, Meta) e view models |
 | `Data/` | `AppDbContext` (Entity Framework) |
-| `Controllers/` | Account (login/cadastro), Home (resumo), Contas, Categorias, Lancamentos |
+| `Controllers/` | Account (login/cadastro), Home (resumo), Contas, Categorias, Lancamentos, Orcamentos, Metas |
 | `Views/` | Telas `.cshtml` de cada controller |
 | `Services/` | Hash de senha (`ISenhaService` / `SenhaService`) |
 | `Filters/` | `RequerLogin`: bloqueia acesso por URL sem login |
